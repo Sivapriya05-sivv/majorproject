@@ -4,11 +4,13 @@ import { AuthProvider } from './contexts/AuthContext';
 import { LanguageProvider } from './contexts/LanguageContext';
 import { AccessibilityProvider } from './contexts/AccessibilityContext';
 import { ClassroomTVProvider } from './contexts/ClassroomTVContext';
+import AudioNavigationListener from './components/common/AudioNavigationListener';
 import AppRoutes from './routes/AppRoutes';
 
 export function App() {
   return (
     <BrowserRouter>
+      <AudioNavigationListener />
       <LanguageProvider>
         <AccessibilityProvider>
           <AuthProvider>
@@ -23,4 +25,3 @@ export function App() {
 }
 
 export default App;
-

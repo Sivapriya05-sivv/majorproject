@@ -1,8 +1,9 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { LogOut, Tv, Star, User, BookOpen, Sparkles, Home, Shield } from 'lucide-react';
+import { LogOut, Tv, Star, Volume2, VolumeX } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { useAccessibility } from '../../contexts/AccessibilityContext';
 import LanguageToggle from '../common/LanguageToggle';
 import AccessibilityBar from '../common/AccessibilityBar';
 import Ollie from '../mascot/Ollie';
@@ -11,12 +12,18 @@ import soundEffects from '../../utils/soundSynth';
 export const Navbar = () => {
   const { user, role, logout } = useAuth();
   const { t } = useLanguage();
+  const { soundEnabled, setSoundEnabled } = useAccessibility();
   const navigate = useNavigate();
 
   const handleLogout = async () => {
     soundEffects.playPop();
     await logout();
     navigate('/');
+  };
+
+  const toggleSound = () => {
+    soundEffects.playPop();
+    setSoundEnabled(prev => !prev);
   };
 
   const getDashboardLink = () => {
@@ -67,6 +74,32 @@ export const Navbar = () => {
             </Link>
           )}
 
+          {/* Quick Sound Toggle Button */}
+          {/* Sound ON: normal speaker icon (Volume2) | Sound OFF: crossed-out mute icon (VolumeX) */}
+          <button
+            type="button"
+            onClick={toggleSound}
+            className={`p-2 sm:px-3 sm:py-1.5 rounded-2xl border text-xs font-bold transition-all flex items-center gap-1.5 ${
+              soundEnabled
+                ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
+                : 'bg-slate-100 border-slate-300 text-slate-500'
+            }`}
+            title={soundEnabled ? 'Sound is ON (Click to Mute)' : 'Sound is OFF (Click to Enable)'}
+            aria-label="Sound Toggle"
+          >
+            {soundEnabled ? (
+              <>
+                <Volume2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                <span className="hidden sm:inline font-black">{t('ശബ്ദം ഓൺ', 'Sound ON')}</span>
+              </>
+            ) : (
+              <>
+                <VolumeX className="w-4 h-4 text-slate-400 flex-shrink-0" />
+                <span className="hidden sm:inline font-black">{t('ശബ്ദം ഓഫ്', 'Sound OFF')}</span>
+              </>
+            )}
+          </button>
+
           {/* Language Switcher */}
           <LanguageToggle />
 
@@ -103,4 +136,3 @@ export const Navbar = () => {
 };
 
 export default Navbar;
-

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { Tv, ArrowLeft, Plus, CheckSquare, Sparkles } from 'lucide-react';
+import { Tv, ArrowLeft, Plus, CheckSquare, Sparkles, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { useAuth } from '../../contexts/AuthContext';
 import LessonPhaseTabs from '../../components/lessons/LessonPhaseTabs';
@@ -13,6 +13,8 @@ import soundEffects from '../../utils/soundSynth';
 import { getModuleById } from '../../data/modulesData';
 import { getLessonsForModule } from '../../data/lessonsData';
 import { classService } from '../../services/classService';
+
+const PHASES = ['visual', 'classroom', 'check', 'game'];
 
 export const TeacherLessonView = () => {
   const { moduleId } = useParams();
@@ -36,8 +38,24 @@ export const TeacherLessonView = () => {
     classService.getTeacherAssignedStudents(user?.id).then(setStudents);
   }, [user]);
 
+  const currentPhaseIndex = PHASES.indexOf(currentPhase);
+
+  const handleNextPhase = () => {
+    soundEffects.playPop();
+    if (currentPhaseIndex < PHASES.length - 1) {
+      setCurrentPhase(PHASES[currentPhaseIndex + 1]);
+    }
+  };
+
+  const handlePrevPhase = () => {
+    soundEffects.playPop();
+    if (currentPhaseIndex > 0) {
+      setCurrentPhase(PHASES[currentPhaseIndex - 1]);
+    }
+  };
+
   return (
-    <div className="space-y-6 animate-fadeIn">
+    <div className="space-y-6 animate-fadeIn pb-12">
       {/* Top Header & Classroom TV Launch */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-purple-100">
         <div>
@@ -98,9 +116,35 @@ export const TeacherLessonView = () => {
           </div>
         )}
       </div>
+
+      {/* Phase Navigation Controls */}
+      <div className="flex items-center justify-between pt-6 border-t border-purple-100">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={handlePrevPhase}
+          disabled={currentPhaseIndex === 0}
+          icon={ChevronLeft}
+        >
+          {t('മുൻപത്തെ ഘട്ടം', 'Previous Phase')}
+        </Button>
+
+        <span className="text-xs font-extrabold text-slate-400">
+          {currentPhaseIndex + 1} / 4
+        </span>
+
+        <Button
+          variant="purple"
+          size="sm"
+          onClick={handleNextPhase}
+          disabled={currentPhaseIndex === PHASES.length - 1}
+        >
+          <span>{t('അടുത്ത ഘട്ടം', 'Next Phase')}</span>
+          <ChevronRight className="w-4 h-4 ml-1" />
+        </Button>
+      </div>
     </div>
   );
 };
 
 export default TeacherLessonView;
-

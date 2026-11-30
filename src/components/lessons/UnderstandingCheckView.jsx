@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
-import { CheckCircle2, XCircle, Star, Sparkles, RotateCcw } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import {
+  CheckCircle2, XCircle, Star, Sparkles, RotateCcw, ChevronLeft, ChevronRight, HelpCircle
+} from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { useAuth } from '../../contexts/AuthContext';
 import Button from '../common/Button';
@@ -11,47 +13,87 @@ import confetti from 'canvas-confetti';
 
 export const UnderstandingCheckView = ({ lesson, onComplete }) => {
   const { t } = useLanguage();
-  const { user, role } = useAuth();
-  const checkData = lesson.understandingCheck || {};
-  const questions = checkData.questions || [];
+  const { user } = useAuth();
+  const checkData = lesson?.understandingCheck || {};
+  const questions = checkData.questions || [
+    {
+      id: 'default-q1',
+      question_ml: 'ശരിയായ നല്ല ശീലം ഏതാണ്?',
+      question_en: 'Which is the positive habit?',
+      options: [
+        { id: 'opt1', text_ml: 'സന്തോഷത്തോടെ ചെയ്യുക', text_en: 'Do with joy', emoji: '🌟', isCorrect: true },
+        { id: 'opt2', text_ml: 'വാശിപിടിക്കുക', text_en: 'Get upset', emoji: '❌', isCorrect: false }
+      ]
+    }
+  ];
 
   const [currentQIndex, setCurrentQIndex] = useState(0);
+  const [shuffledOptions, setShuffledOptions] = useState([]);
   const [selectedOpt, setSelectedOpt] = useState(null);
   const [feedback, setFeedback] = useState(null); // 'correct' | 'wrong'
+  const [feedbackMessage, setFeedbackMessage] = useState('');
   const [score, setScore] = useState(0);
   const [isFinished, setIsFinished] = useState(false);
 
-  const currentQ = questions[currentQIndex] || {
-    question_ml: 'ശരിയായ ചിത്രം തിരഞ്ഞെടുക്കൂ',
-    question_en: 'Choose the correct picture',
-    options: []
-  };
+  const currentQ = questions[currentQIndex] || questions[0];
+
+  // Randomize / Shuffle options positions whenever question changes so first option is not always correct
+  useEffect(() => {
+    if (currentQ?.options) {
+      const opts = [...currentQ.options];
+      for (let i = opts.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [opts[i], opts[j]] = [opts[j], opts[i]];
+      }
+      setShuffledOptions(opts);
+      setSelectedOpt(null);
+      setFeedback(null);
+      setFeedbackMessage('');
+    }
+  }, [currentQIndex, currentQ]);
 
   const handleSelectOption = (option) => {
-    if (feedback !== null) return; // prevent spamming while showing feedback
+    if (feedback === 'correct') return; // prevent spamming while proceeding
     setSelectedOpt(option.id);
 
     if (option.isCorrect) {
       soundEffects.playStar();
       setFeedback('correct');
+      setFeedbackMessage(t('ശരിയുത്തരം! വളരെ നല്ലത്! താങ്കൾക്ക് ഒരു സ്വർണ്ണ നക്ഷത്രം! ✨', 'Correct! Amazing job! You earned a gold star! ✨'));
       setScore(prev => prev + 1);
 
       setTimeout(() => {
         if (currentQIndex < questions.length - 1) {
           setCurrentQIndex(prev => prev + 1);
-          setSelectedOpt(null);
-          setFeedback(null);
         } else {
           finishAssessment(score + 1);
         }
-      }, 1200);
+      }, 1300);
     } else {
       soundEffects.playTryAgain();
       setFeedback('wrong');
-      setTimeout(() => {
-        setSelectedOpt(null);
-        setFeedback(null);
-      }, 1400);
+      setFeedbackMessage(
+        t(
+          '❌ ഇത് ശരിയല്ല കൂട്ടുകാരാ. ചോദ്യം ഒന്നുകൂടി ശ്രദ്ധിച്ചു നോക്കി ശരിയായ ഓപ്ഷൻ തൊടൂ! ഒല്ലി കൂടെയുണ്ട്.',
+          '❌ Not quite, friend! Look closely at the picture options and try again. Ollie is here with you!'
+        )
+      );
+    }
+  };
+
+  const handleNextQ = () => {
+    soundEffects.playPop();
+    if (currentQIndex < questions.length - 1) {
+      setCurrentQIndex(prev => prev + 1);
+    } else {
+      finishAssessment(score);
+    }
+  };
+
+  const handlePrevQ = () => {
+    soundEffects.playPop();
+    if (currentQIndex > 0) {
+      setCurrentQIndex(prev => prev - 1);
     }
   };
 
@@ -60,7 +102,6 @@ export const UnderstandingCheckView = ({ lesson, onComplete }) => {
     soundEffects.playFanfare();
     confetti({ particleCount: 120, spread: 70, origin: { y: 0.6 } });
 
-    // Save individual assessment result
     const studentId = user?.role === 'student' ? user.id : 'student-aarav-101';
     await assessmentService.recordAssessment({
       studentId,
@@ -68,12 +109,10 @@ export const UnderstandingCheckView = ({ lesson, onComplete }) => {
       moduleId: lesson.moduleId,
       understandingLevel: finalScore >= questions.length ? 'independent' : 'with_guidance',
       score: finalScore * 5,
-      teacherNotes: `Successfully answered ${finalScore} of ${questions.length} picture checks.`
+      teacherNotes: `Successfully completed ${finalScore} of ${questions.length} checks.`
     });
 
-    // Record lesson progress
     progressService.recordLessonCompletion(studentId, lesson.moduleId, lesson.id, 3);
-
     if (onComplete) onComplete(finalScore);
   };
 
@@ -81,6 +120,7 @@ export const UnderstandingCheckView = ({ lesson, onComplete }) => {
     setCurrentQIndex(0);
     setSelectedOpt(null);
     setFeedback(null);
+    setFeedbackMessage('');
     setScore(0);
     setIsFinished(false);
   };
@@ -90,7 +130,7 @@ export const UnderstandingCheckView = ({ lesson, onComplete }) => {
       <div className="p-8 sm:p-12 rounded-4xl bg-gradient-to-br from-amber-50 via-white to-purple-50 border-3 border-purple-200 shadow-soft text-center animate-scaleUp">
         <Ollie state="celebrating" size="lg" className="mx-auto mb-4" />
         <h3 className="text-2xl sm:text-3xl font-black text-slate-800 mb-2">
-          {t('വളരെ മിടുക്കൻ! പരിശോധന പൂർത്തിയായി!', 'Wonderful! Assessment Completed!')}
+          {t('വളരെ മിടുക്കൻ! പരിശോധന പൂർത്തിയായി!', 'Wonderful! Individual Check Completed!')}
         </h3>
         <p className="text-sm font-bold text-slate-600 mb-6">
           {t(`താങ്കൾ ${questions.length}-ൽ ${score} ചോദ്യങ്ങൾക്കും ശരിയായി ഉത്തരം നൽകി! 3 നക്ഷത്രങ്ങൾ സമ്മാനം!`, `You answered ${score} of ${questions.length} checks correctly! 3 Gold Stars Earned!`)}
@@ -104,7 +144,7 @@ export const UnderstandingCheckView = ({ lesson, onComplete }) => {
 
         <div className="flex justify-center gap-4">
           <Button variant="purple" size="lg" onClick={handleReset} icon={RotateCcw}>
-            {t('വീണ്ടും പരിശീലിക്കാം', 'Try Again')}
+            {t('വീണ്ടും പരിശീലിക്കാം', 'Practice Again')}
           </Button>
         </div>
       </div>
@@ -135,17 +175,16 @@ export const UnderstandingCheckView = ({ lesson, onComplete }) => {
           {t(currentQ.question_ml, currentQ.question_en)}
         </h3>
 
-        {/* Big Touch-Friendly Picture Options */}
+        {/* Big Touch-Friendly Picture Options (Randomized order) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-xl mx-auto">
-          {currentQ.options?.map((opt) => {
+          {shuffledOptions.map((opt) => {
             const isSelected = selectedOpt === opt.id;
-            const isCorrect = opt.isCorrect;
             return (
               <button
                 key={opt.id}
                 type="button"
                 onClick={() => handleSelectOption(opt)}
-                className={`p-6 rounded-3xl border-3 text-center transition-all duration-150 flex flex-col items-center justify-center gap-3 cursor-pointer ${
+                className={`p-6 rounded-3xl border-3 text-center transition-all duration-150 flex flex-col items-center justify-center gap-3 cursor-pointer select-none ${
                   isSelected && feedback === 'correct'
                     ? 'bg-emerald-100 border-emerald-500 scale-105 shadow-md'
                     : isSelected && feedback === 'wrong'
@@ -162,23 +201,46 @@ export const UnderstandingCheckView = ({ lesson, onComplete }) => {
           })}
         </div>
 
-        {/* Immediate Feedback Notification */}
+        {/* Clear Correct Feedback */}
         {feedback === 'correct' && (
-          <div className="mt-6 flex items-center justify-center gap-2 text-emerald-600 font-black text-base animate-bounce">
-            <CheckCircle2 className="w-6 h-6" />
-            <span>{t('ശരിയുത്തരം! വളരെ നല്ലത്! ✨', 'Correct! Amazing job! ✨')}</span>
+          <div className="mt-6 p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-300 flex items-center justify-center gap-2 text-emerald-800 font-black text-sm sm:text-base animate-bounce">
+            <CheckCircle2 className="w-6 h-6 text-emerald-600 flex-shrink-0" />
+            <span>{feedbackMessage}</span>
           </div>
         )}
+
+        {/* Clear Supportive Incorrect-Answer Feedback */}
         {feedback === 'wrong' && (
-          <div className="mt-6 flex items-center justify-center gap-2 text-rose-500 font-bold text-sm">
-            <XCircle className="w-5 h-5" />
-            <span>{t('ഒന്നു കൂടി ശ്രമിച്ചു നോക്കൂ! ഒല്ലി കൂടെയുണ്ട്.', 'Try once more! Ollie believes in you.')}</span>
+          <div className="mt-6 p-4 rounded-2xl bg-rose-50 border-2 border-rose-300 flex items-center justify-center gap-2 text-rose-800 font-bold text-xs sm:text-sm animate-fadeIn">
+            <XCircle className="w-5 h-5 text-rose-600 flex-shrink-0" />
+            <span>{feedbackMessage}</span>
           </div>
         )}
+
+        {/* Question Navigation Controls */}
+        <div className="flex items-center justify-between gap-3 mt-8 pt-4 border-t border-purple-100">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handlePrevQ}
+            disabled={currentQIndex === 0}
+            icon={ChevronLeft}
+          >
+            {t('മുൻപത്തെ ചോദ്യം', 'Previous Question')}
+          </Button>
+
+          <Button
+            variant="purple"
+            size="sm"
+            onClick={handleNextQ}
+          >
+            <span>{currentQIndex < questions.length - 1 ? t('അടുത്ത ചോദ്യം', 'Next Question') : t('പൂർത്തിയാക്കുക', 'Finish Check')}</span>
+            <ChevronRight className="w-4 h-4 ml-1" />
+          </Button>
+        </div>
       </div>
     </div>
   );
 };
 
 export default UnderstandingCheckView;
-

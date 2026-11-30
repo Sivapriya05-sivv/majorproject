@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
-import { LayoutDashboard, Users, BookOpen, CheckSquare, ClipboardList, TrendingUp, Tv, Award } from 'lucide-react';
+import { LayoutDashboard, Users, BookOpen, CheckSquare, ClipboardList, TrendingUp, Tv, Award, Settings2 } from 'lucide-react';
 import Navbar from './Navbar';
 import Footer from './Footer';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -17,6 +17,7 @@ export const TeacherLayout = () => {
     { to: '/teacher/homework', label: t('വ്യക്തിഗത ഹോംവർക്ക്', 'Individual HW'), icon: ClipboardList },
     { to: '/teacher/submissions', label: t('സമർപ്പണങ്ങൾ', 'Submissions'), icon: Award },
     { to: '/teacher/progress', label: t('പുരോഗതി', 'Progress'), icon: TrendingUp },
+    { to: '/teacher/settings', label: t('ക്രമീകരണങ്ങൾ', 'Settings'), icon: Settings2 },
     { to: '/classroom-tv', label: t('ക്ലാസ്സ് റൂം ടിവി', 'Classroom TV'), icon: Tv, highlight: true }
   ];
 
@@ -69,4 +70,3 @@ export const TeacherLayout = () => {
 };
 
 export default TeacherLayout;
-

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Users, Sparkles, ChevronRight, Award, CheckCircle } from 'lucide-react';
+import { Users, Sparkles, ChevronRight, ChevronLeft, Award, CheckCircle } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import Button from '../common/Button';
 import soundEffects from '../../utils/soundSynth';
@@ -7,8 +7,27 @@ import confetti from 'canvas-confetti';
 
 export const CommonActivityView = ({ lesson, isClassroomTV = false }) => {
   const { t } = useLanguage();
-  const activity = lesson.classroomActivity || {};
-  const rounds = activity.rounds || [];
+  const activity = lesson?.classroomActivity || {};
+
+  // Ensure there are at least 4 rounds so all four students get active participation
+  const defaultRounds = [
+    { name: 'റൗണ്ട് 1: ആരവ് (Aarav)', emoji: '🎯' },
+    { name: 'റൗണ്ട് 2: ദിയ (Diya)', emoji: '⭐' },
+    { name: 'റൗണ്ട് 3: അദ്വൈത് (Advaith)', emoji: '🎨' },
+    { name: 'റൗണ്ട് 4: ഫാത്തിമ (Fathima)', emoji: '🌟' }
+  ];
+
+  const rawRounds = activity.rounds && activity.rounds.length >= 4
+    ? activity.rounds
+    : activity.rounds && activity.rounds.length > 0
+    ? [
+        ...activity.rounds,
+        { name: 'റൗണ്ട് 3: കൂട്ടുകാരോടൊപ്പം', emoji: '🎨' },
+        { name: 'റൗണ്ട് 4: ഗ്രൂപ്പ് ചലഞ്ച്', emoji: '🌟' }
+      ]
+    : defaultRounds;
+
+  const rounds = rawRounds;
   const [currentRound, setCurrentRound] = useState(0);
   const [celebrated, setCelebrated] = useState(false);
 
@@ -23,11 +42,18 @@ export const CommonActivityView = ({ lesson, isClassroomTV = false }) => {
     }
   };
 
+  const handlePrevRound = () => {
+    soundEffects.playPop();
+    if (currentRound > 0) {
+      setCurrentRound(prev => prev - 1);
+    }
+  };
+
   const triggerCheer = () => {
     soundEffects.playFanfare();
     setCelebrated(true);
     confetti({
-      particleCount: 100,
+      particleCount: 120,
       spread: 70,
       origin: { y: 0.6 }
     });
@@ -43,7 +69,7 @@ export const CommonActivityView = ({ lesson, isClassroomTV = false }) => {
             {t('അധ്യാപക നിർദ്ദേശം (ഗ്രൂപ്പ് പങ്കാളിത്തം)', 'Teacher Classroom Guidance')}
           </h4>
           <p className="text-xs sm:text-sm text-amber-800 leading-relaxed mt-1">
-            {t(activity.teacherGuide_ml, activity.teacherGuide_en)}
+            {t(activity.teacherGuide_ml || 'സ്ക്രീൻ നോക്കി ഓരോ കുട്ടിയെയും ഊഴമനുസരിച്ച് പങ്കെടുപ്പിക്കുക.', activity.teacherGuide_en || 'Engage each student in turn taking.')}
           </p>
         </div>
       </div>
@@ -71,11 +97,22 @@ export const CommonActivityView = ({ lesson, isClassroomTV = false }) => {
           </span>
         </div>
 
-        {/* Round Progress & Next Button */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-6">
-          <span className="text-xs font-bold text-slate-500">
-            {t(`റൗണ്ട് ${currentRound + 1} / ${rounds.length || 1}`, `Round ${currentRound + 1} of ${rounds.length || 1}`)}
+        {/* Round Progress & Navigation Buttons */}
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-6">
+          <span className="text-xs font-black text-purple-900 bg-purple-100 px-3 py-1.5 rounded-full border border-purple-200">
+            {t(`റൗണ്ട് ${currentRound + 1} / ${rounds.length}`, `Round ${currentRound + 1} of ${rounds.length}`)}
           </span>
+
+          {currentRound > 0 && (
+            <Button
+              variant="ghost"
+              size={isClassroomTV ? 'tv' : 'lg'}
+              onClick={handlePrevRound}
+              icon={ChevronLeft}
+            >
+              {t('മുൻപത്തെ റൗണ്ട്', 'Previous Round')}
+            </Button>
+          )}
 
           <Button
             variant="purple"
@@ -101,4 +138,3 @@ export const CommonActivityView = ({ lesson, isClassroomTV = false }) => {
 };
 
 export default CommonActivityView;
-

@@ -28,6 +28,7 @@ import TeacherAssessments from '../pages/teacher/TeacherAssessments';
 import TeacherHomework from '../pages/teacher/TeacherHomework';
 import TeacherSubmissions from '../pages/teacher/TeacherSubmissions';
 import TeacherProgress from '../pages/teacher/TeacherProgress';
+import TeacherSettings from '../pages/teacher/TeacherSettings';
 
 // Student Pages
 import StudentDashboard from '../pages/student/StudentDashboard';
@@ -38,12 +39,14 @@ import StudentGamesHub from '../pages/student/StudentGamesHub';
 import StudentGamePlay from '../pages/student/StudentGamePlay';
 import StudentHomework from '../pages/student/StudentHomework';
 import StudentGarden from '../pages/student/StudentGarden';
+import StudentProfile from '../pages/student/StudentProfile';
 
 // Parent Pages
 import ParentDashboard from '../pages/parent/ParentDashboard';
 import ParentChildProgress from '../pages/parent/ParentChildProgress';
 import ParentHomeActivities from '../pages/parent/ParentHomeActivities';
 import ParentHomeworkView from '../pages/parent/ParentHomeworkView';
+import ParentProfile from '../pages/parent/ParentProfile';
 
 // Classroom TV Page
 import ClassroomTVPage from '../pages/classroom/ClassroomTVPage';
@@ -72,6 +75,7 @@ export const AppRoutes = () => {
           <Route path="homework" element={<TeacherHomework />} />
           <Route path="submissions" element={<TeacherSubmissions />} />
           <Route path="progress" element={<TeacherProgress />} />
+          <Route path="settings" element={<TeacherSettings />} />
         </Route>
       </Route>
 
@@ -87,6 +91,7 @@ export const AppRoutes = () => {
           <Route path="play/:gameCode" element={<StudentGamePlay />} />
           <Route path="homework" element={<StudentHomework />} />
           <Route path="garden" element={<StudentGarden />} />
+          <Route path="profile" element={<StudentProfile />} />
         </Route>
       </Route>
 
@@ -98,6 +103,7 @@ export const AppRoutes = () => {
           <Route path="progress" element={<ParentChildProgress />} />
           <Route path="activities" element={<ParentHomeActivities />} />
           <Route path="homework" element={<ParentHomeworkView />} />
+          <Route path="profile" element={<ParentProfile />} />
         </Route>
       </Route>
 
@@ -111,4 +117,3 @@ export const AppRoutes = () => {
 };
 
 export default AppRoutes;
-

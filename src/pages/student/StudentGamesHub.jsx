@@ -2,16 +2,14 @@ import React, { useState } from 'react';
 import { Gamepad2, Sparkles } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import GameCard from '../../components/cards/GameCard';
-import { GAMES_CATALOG } from '../../data/gamesCatalog';
+import { GAMES_CATALOG, getGamesForGroup } from '../../data/gamesCatalog';
 import soundEffects from '../../utils/soundSynth';
 
 export const StudentGamesHub = () => {
   const { t } = useLanguage();
   const [filterGroup, setFilterGroup] = useState('all');
 
-  const filteredGames = filterGroup === 'all'
-    ? GAMES_CATALOG
-    : GAMES_CATALOG.filter(g => g.group === filterGroup);
+  const filteredGames = getGamesForGroup(filterGroup);
 
   const handleFilter = (code) => {
     soundEffects.playPop();
@@ -19,7 +17,7 @@ export const StudentGamesHub = () => {
   };
 
   return (
-    <div className="space-y-6 animate-fadeIn">
+    <div className="space-y-6 animate-fadeIn pb-12">
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
@@ -35,23 +33,29 @@ export const StudentGamesHub = () => {
         </div>
 
         <span className="px-4 py-2 rounded-2xl bg-pink-100 text-pink-800 font-black text-xs">
-          {filteredGames.length} {t('കളികൾ', 'Games')}
+          {filteredGames.length} {t('കളികൾ ലഭ്യമാണ്', 'Games Available')}
         </span>
       </div>
 
       {/* Filter Tabs */}
       <div className="flex items-center gap-2 overflow-x-auto pb-2">
-        {['all', 'care', 'primary', 'secondary', 'vocational'].map((grp) => (
+        {[
+          { code: 'all', label_ml: 'എല്ലാം (15)', label_en: 'All (15)' },
+          { code: 'care', label_ml: 'കെയർ', label_en: 'Care' },
+          { code: 'primary', label_ml: 'പ്രൈമറി', label_en: 'Primary' },
+          { code: 'secondary', label_ml: 'സെക്കൻഡറി', label_en: 'Secondary' },
+          { code: 'vocational', label_ml: 'വൊക്കേഷണൽ', label_en: 'Vocational' }
+        ].map((tab) => (
           <button
-            key={grp}
-            onClick={() => handleFilter(grp)}
-            className={`px-4 py-2 rounded-2xl text-xs font-black uppercase transition-all ${
-              filterGroup === grp
-                ? 'bg-pink-500 text-white shadow-bubbly-pink'
+            key={tab.code}
+            onClick={() => handleFilter(tab.code)}
+            className={`px-4 py-2 rounded-2xl text-xs font-black transition-all ${
+              filterGroup === tab.code
+                ? 'bg-pink-500 text-white shadow-bubbly-pink scale-102'
                 : 'bg-white hover:bg-pink-50 text-slate-700 border border-purple-100'
             }`}
           >
-            {grp === 'all' ? t('എല്ലാം (15)', 'All (15)') : grp}
+            {t(tab.label_ml, tab.label_en)}
           </button>
         ))}
       </div>
@@ -67,4 +71,3 @@ export const StudentGamesHub = () => {
 };
 
 export default StudentGamesHub;
-

@@ -1,12 +1,17 @@
-import React, { useState } from 'react';
-import { ShieldCheck, User, Building, Mail, Database, Settings2, Sparkles, CheckCircle2, AlertTriangle } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import {
+  ShieldCheck, User, Building, Mail, Database, Settings2, Sparkles,
+  CheckCircle2, AlertTriangle, UserPlus, Users, Plus, Volume2, VolumeX
+} from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { useAccessibility } from '../../contexts/AccessibilityContext';
 import Ollie from '../../components/mascot/Ollie';
 import Button from '../../components/common/Button';
+import Modal from '../../components/common/Modal';
 import soundEffects from '../../utils/soundSynth';
 import { isSupabaseConfigured } from '../../services/supabaseClient';
+import { classService } from '../../services/classService';
 
 export const TeacherSettings = () => {
   const { user } = useAuth();
@@ -23,6 +28,25 @@ export const TeacherSettings = () => {
   } = useAccessibility();
 
   const [savedNotice, setSavedNotice] = useState(false);
+  const [teachersList, setTeachersList] = useState([]);
+  const [addTeacherModalOpen, setAddTeacherModalOpen] = useState(false);
+  const [newTeacherForm, setNewTeacherForm] = useState({
+    fullName: '',
+    fullName_ml: '',
+    email: '',
+    password: 'password123',
+    designation: 'Special Educator & Learning Specialist'
+  });
+  const [addError, setAddError] = useState('');
+
+  const loadTeachers = () => {
+    const list = classService.getAllTeachers();
+    setTeachersList(list);
+  };
+
+  useEffect(() => {
+    loadTeachers();
+  }, []);
 
   const handleSavePreferences = () => {
     soundEffects.playSuccess();
@@ -30,8 +54,29 @@ export const TeacherSettings = () => {
     setTimeout(() => setSavedNotice(false), 3000);
   };
 
+  const handleAddTeacherSubmit = async (e) => {
+    e.preventDefault();
+    setAddError('');
+    try {
+      await classService.addTeacher(newTeacherForm);
+      soundEffects.playSuccess();
+      setAddTeacherModalOpen(false);
+      setNewTeacherForm({
+        fullName: '',
+        fullName_ml: '',
+        email: '',
+        password: 'password123',
+        designation: 'Special Educator & Learning Specialist'
+      });
+      loadTeachers();
+    } catch (err) {
+      soundEffects.playTryAgain();
+      setAddError(err.message || 'Failed to add teacher');
+    }
+  };
+
   return (
-    <div className="space-y-6 animate-fadeIn max-w-4xl">
+    <div className="space-y-6 animate-fadeIn max-w-4xl pb-12">
       {/* Header */}
       <div>
         <span className="text-xs font-black text-brand-purple uppercase tracking-wider">
@@ -109,44 +154,46 @@ export const TeacherSettings = () => {
         </div>
       </div>
 
-      {/* Database & Supabase Integration Status Card */}
+      {/* School Teachers Management Card */}
       <div className="p-6 sm:p-8 rounded-4xl bg-white border-2 border-purple-100 shadow-soft space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-purple-50">
           <div className="flex items-center gap-3">
-            <Database className="w-6 h-6 text-brand-purple" />
+            <Users className="w-6 h-6 text-brand-purple" />
             <div>
               <h4 className="text-base font-black text-slate-800">
-                {t('ഡാറ്റാബേസ് കണക്ഷൻ സ്റ്റാറ്റസ് (Supabase Status)', 'Database Connection Status')}
+                {t('അംഗീകൃത അധ്യാപകരുടെ പട്ടിക', 'Authorized Educators List')}
               </h4>
               <p className="text-xs text-slate-500">
-                PostgreSQL schema, RLS policies and local fallback store
+                School-authorized special educators for SCH001
               </p>
             </div>
           </div>
 
-          <span
-            className={`px-3 py-1 rounded-full text-xs font-black border ${
-              isSupabaseConfigured
-                ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
-                : 'bg-amber-100 text-amber-800 border-amber-300'
-            }`}
+          <Button
+            variant="purple"
+            size="sm"
+            icon={UserPlus}
+            onClick={() => {
+              soundEffects.playPop();
+              setAddTeacherModalOpen(true);
+            }}
           >
-            {isSupabaseConfigured ? 'Live Supabase Connected' : 'Local Persistent Development Mode'}
-          </span>
+            {t('അധ്യാപകരെ ചേർക്കുക', 'Add Educator')}
+          </Button>
         </div>
 
-        <p className="text-xs text-slate-600 leading-relaxed bg-purple-50/50 p-4 rounded-2xl border border-purple-100">
-          {isSupabaseConfigured ? (
-            <span className="text-emerald-800 font-bold flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-              Connected to live Supabase backend. Tables and RLS policies are active.
-            </span>
-          ) : (
-            <span>
-              ℹ️ <strong>Development Mode:</strong> Operating seamlessly with offline local storage persistence. All 36 modules, 4 groups, sample users, assessments, homework, and game results are active. To connect to your remote Supabase instance, update <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code> in <code>.env</code> and run migrations from <code>supabase/schema.sql</code>.
-            </span>
-          )}
-        </p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {teachersList.map((tea) => (
+            <div key={tea.id || tea.email} className="p-4 rounded-2xl bg-purple-50/30 border border-purple-100 flex items-center gap-3">
+              <span className="text-3xl p-2 bg-white rounded-xl shadow-xs">{tea.avatar || '👩‍🏫'}</span>
+              <div className="min-w-0 flex-1">
+                <h5 className="text-xs font-black text-slate-800 truncate">{tea.fullName}</h5>
+                <p className="text-[11px] font-bold text-brand-purple truncate">{tea.fullName_ml || tea.fullName}</p>
+                <p className="text-[10px] text-slate-500 truncate">{tea.email}</p>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* Accessibility Preferences */}
@@ -160,8 +207,9 @@ export const TeacherSettings = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="p-4 rounded-2xl border border-purple-100 flex items-center justify-between">
-            <span className="text-xs font-black text-slate-700">
-              {t('ശബ്ദ പ്രതികരണങ്ങൾ (Sound Effects)', 'Audio Sound Effects')}
+            <span className="text-xs font-black text-slate-700 flex items-center gap-2">
+              {soundEnabled ? <Volume2 className="w-4 h-4 text-emerald-600" /> : <VolumeX className="w-4 h-4 text-slate-400" />}
+              <span>{t('ശബ്ദ പ്രതികരണങ്ങൾ (Sound Effects)', 'Audio Sound Effects')}</span>
             </span>
             <input
               type="checkbox"
@@ -212,9 +260,131 @@ export const TeacherSettings = () => {
           {t('സേവ് ചെയ്യുക', 'Save Settings')}
         </Button>
       </div>
+
+      {/* Database & Supabase Integration Status Card */}
+      <div className="p-6 sm:p-8 rounded-4xl bg-white border-2 border-purple-100 shadow-soft space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <Database className="w-6 h-6 text-brand-purple" />
+            <div>
+              <h4 className="text-base font-black text-slate-800">
+                {t('ഡാറ്റാബേസ് കണക്ഷൻ സ്റ്റാറ്റസ് (Supabase Status)', 'Database Connection Status')}
+              </h4>
+              <p className="text-xs text-slate-500">
+                PostgreSQL schema, RLS policies and local fallback store
+              </p>
+            </div>
+          </div>
+
+          <span
+            className={`px-3 py-1 rounded-full text-xs font-black border ${
+              isSupabaseConfigured
+                ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                : 'bg-amber-100 text-amber-800 border-amber-300'
+            }`}
+          >
+            {isSupabaseConfigured ? 'Live Supabase Connected' : 'Local Persistent Development Mode'}
+          </span>
+        </div>
+
+        <p className="text-xs text-slate-600 leading-relaxed bg-purple-50/50 p-4 rounded-2xl border border-purple-100">
+          ℹ️ <strong>Development Mode:</strong> Operating with offline local storage persistence. All 36 modules, 4 groups, students, assessments, and game progress are persistent. Supabase live backend integration will be activated in the next phase as planned.
+        </p>
+      </div>
+
+      {/* Modal: Add Teacher */}
+      <Modal
+        isOpen={addTeacherModalOpen}
+        onClose={() => setAddTeacherModalOpen(false)}
+        title={t('പുതിയ അധ്യാപകരെ ചേർക്കുക', 'Add Authorized Educator')}
+        size="md"
+      >
+        <form onSubmit={handleAddTeacherSubmit} className="space-y-4">
+          {addError && (
+            <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">
+              {addError}
+            </div>
+          )}
+
+          <div>
+            <label className="block text-xs font-black text-slate-700 mb-1">
+              {t('അധ്യാപകന്റെ പേര് (English)', 'Teacher Name (English)')} *
+            </label>
+            <input
+              type="text"
+              required
+              value={newTeacherForm.fullName}
+              onChange={(e) => setNewTeacherForm({ ...newTeacherForm, fullName: e.target.value })}
+              placeholder="e.g. Radhika Menon"
+              className="w-full p-3 rounded-2xl border-2 border-purple-100 font-bold text-sm bg-purple-50/20"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-black text-slate-700 mb-1">
+              {t('മലയാളത്തിലുള്ള പേര് (Malayalam)', 'Teacher Name (Malayalam)')}
+            </label>
+            <input
+              type="text"
+              value={newTeacherForm.fullName_ml}
+              onChange={(e) => setNewTeacherForm({ ...newTeacherForm, fullName_ml: e.target.value })}
+              placeholder="e.g. രാധിക മേനോൻ"
+              className="w-full p-3 rounded-2xl border-2 border-purple-100 font-bold text-sm bg-purple-50/20"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-black text-slate-700 mb-1">
+              {t('ഇമെയിൽ വിലാസം (Email)', 'Email Address')} *
+            </label>
+            <input
+              type="email"
+              required
+              value={newTeacherForm.email}
+              onChange={(e) => setNewTeacherForm({ ...newTeacherForm, email: e.target.value })}
+              placeholder="radhika@school.edu"
+              className="w-full p-3 rounded-2xl border-2 border-purple-100 font-bold text-sm bg-purple-50/20"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-black text-slate-700 mb-1">
+              {t('പാസ്‌വേഡ് (Password)', 'Password')}
+            </label>
+            <input
+              type="password"
+              value={newTeacherForm.password}
+              onChange={(e) => setNewTeacherForm({ ...newTeacherForm, password: e.target.value })}
+              placeholder="Default: password123"
+              className="w-full p-3 rounded-2xl border-2 border-purple-100 font-bold text-sm bg-purple-50/20"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-black text-slate-700 mb-1">
+              {t('തസ്തിക (Designation)', 'Designation')}
+            </label>
+            <input
+              type="text"
+              value={newTeacherForm.designation}
+              onChange={(e) => setNewTeacherForm({ ...newTeacherForm, designation: e.target.value })}
+              placeholder="Special Educator"
+              className="w-full p-3 rounded-2xl border-2 border-purple-100 font-bold text-sm bg-purple-50/20"
+            />
+          </div>
+
+          <div className="flex justify-end gap-3 pt-3">
+            <Button variant="ghost" onClick={() => setAddTeacherModalOpen(false)}>
+              {t('റദ്ദാക്കുക', 'Cancel')}
+            </Button>
+            <Button type="submit" variant="purple">
+              {t('അധ്യാപകരെ ചേർക്കുക', 'Add Educator')}
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 };
 
 export default TeacherSettings;
-

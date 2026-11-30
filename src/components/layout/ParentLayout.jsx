@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
-import { HeartHandshake, TrendingUp, Home, ClipboardList } from 'lucide-react';
+import { HeartHandshake, TrendingUp, Home, ClipboardList, User } from 'lucide-react';
 import Navbar from './Navbar';
 import Footer from './Footer';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -13,7 +13,8 @@ export const ParentLayout = () => {
     { to: '/parent/dashboard', label: t('മാതൃ-പിതൃ ഡാഷ്‌ബോർഡ്', 'Parent Hub'), icon: Home },
     { to: '/parent/progress', label: t('കുട്ടിയുടെ പുരോഗതി', "Child's Progress"), icon: TrendingUp },
     { to: '/parent/activities', label: t('വീട്ടുപരിശീലനങ്ങൾ', 'Home Activities'), icon: HeartHandshake },
-    { to: '/parent/homework', label: t('ഹോംവർക്ക് പരിശോധന', 'Homework View'), icon: ClipboardList }
+    { to: '/parent/homework', label: t('ഹോംവർക്ക് പരിശോധന', 'Homework View'), icon: ClipboardList },
+    { to: '/parent/profile', label: t('പ്രൊഫൈൽ', 'Profile'), icon: User }
   ];
 
   return (
@@ -55,4 +56,3 @@ export const ParentLayout = () => {
 };
 
 export default ParentLayout;
-

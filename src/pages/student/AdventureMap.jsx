@@ -6,16 +6,20 @@ import { useLanguage } from '../../contexts/LanguageContext';
 import Ollie from '../../components/mascot/Ollie';
 import soundEffects from '../../utils/soundSynth';
 import { getModulesByGroup } from '../../data/modulesData';
+import { progressService } from '../../services/progressService';
 
 export const AdventureMap = () => {
   const { user } = useAuth();
   const { t } = useLanguage();
 
   const groupCode = user?.groupCode || 'care';
-  const modules = getModulesByGroup(groupCode);
+  // Strictly sort modules by moduleNumber in ascending logical curriculum sequence
+  const modules = getModulesByGroup(groupCode).sort((a, b) => a.moduleNumber - b.moduleNumber);
+  const progress = progressService.getStudentProgress(user?.id);
+  const completedModuleIds = progress?.completedModuleIds || ['care-m01'];
 
   return (
-    <div className="space-y-6 animate-fadeIn">
+    <div className="space-y-6 animate-fadeIn pb-12">
       {/* Map Header */}
       <div className="p-6 sm:p-8 rounded-4xl bg-gradient-to-r from-purple-600 via-indigo-600 to-pink-500 text-white shadow-soft-lg flex flex-col sm:flex-row items-center justify-between gap-6">
         <div>
@@ -28,8 +32,8 @@ export const AdventureMap = () => {
           </h2>
           <p className="text-xs sm:text-sm text-purple-100/90 mt-1 max-w-lg">
             {t(
-              'ഓരോ പാഠവും പഠിക്കുമ്പോൾ മാപ്പിൽ പുതിയ ഘട്ടങ്ങൾ വിരിയുന്നു. മുന്നോട്ട് പോകൂ കൂട്ടുകാരാ!',
-              'Step through each milestone, collect sparkling stars and advance with Ollie!'
+              `നിങ്ങൾ ${t(user?.groupName_ml || 'കെയർ ഗ്രൂപ്പ്', user?.groupName_en || 'Care Group')} വിഭാഗത്തിലാണ്. ഘട്ടം ഘട്ടമായി മുന്നേറൂ!`,
+              `You are in ${user?.groupName_en || 'Care Group'}. Step through each sequential milestone with Ollie!`
             )}
           </p>
         </div>
@@ -37,13 +41,13 @@ export const AdventureMap = () => {
         <div className="flex items-center gap-2 p-3 rounded-2xl bg-white/20 backdrop-blur-md">
           <Star className="w-6 h-6 text-amber-400 fill-amber-400 animate-spin" style={{ animationDuration: '6s' }} />
           <div>
-            <span className="text-lg font-black">{user?.stars || 12}</span>
+            <span className="text-lg font-black">{progress?.totalStars || user?.stars || 12}</span>
             <p className="text-[10px] font-bold text-purple-200">{t('ആകെ നക്ഷത്രങ്ങൾ', 'Total Stars')}</p>
           </div>
         </div>
       </div>
 
-      {/* Visual Adventure Map Path */}
+      {/* Visual Adventure Map Path (Sequenced strictly 1 to N) */}
       <div className="relative p-6 sm:p-10 rounded-5xl bg-gradient-to-b from-sky-50 via-purple-50 to-pink-50 border-4 border-purple-200 shadow-soft overflow-hidden">
         {/* Floating Clouds Background */}
         <div className="absolute top-8 left-12 text-5xl opacity-40 select-none animate-float">☁️</div>
@@ -52,7 +56,8 @@ export const AdventureMap = () => {
         {/* Path of Modules */}
         <div className="relative z-10 flex flex-col items-center space-y-8 sm:space-y-12">
           {modules.map((m, index) => {
-            const isUnlocked = index <= 2; // sample unlocked state
+            // Sequential progression: first 3 stages unlocked by default, plus any completed
+            const isUnlocked = index <= 2 || completedModuleIds.includes(m.id);
             const isCurrent = index === 0;
 
             return (
@@ -132,4 +137,3 @@ export const AdventureMap = () => {
 };
 
 export default AdventureMap;
-

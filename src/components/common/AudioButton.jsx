@@ -40,13 +40,13 @@ export const AudioButton = ({ text, lang = 'ml-IN', size = 'md', className = '' 
           ? 'bg-brand-purple text-white animate-pulse shadow-md scale-105'
           : 'bg-purple-100 hover:bg-purple-200 text-brand-purple active:scale-95'
       } ${sizes[size] || sizes.md} ${className}`}
-      aria-label="Play audio narration"
-      title="Listen audio"
+      aria-label={isPlaying ? 'Sound is ON (Click to stop)' : 'Sound is OFF (Click to play)'}
+      title={isPlaying ? 'Sound ON - Normal Speaker' : 'Sound OFF - Mute'}
     >
-      {isPlaying ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
+      {/* Sound ON: normal speaker icon (Volume2) | Sound OFF: crossed-out mute icon (VolumeX) */}
+      {isPlaying ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
     </button>
   );
 };
 
 export default AudioButton;
-

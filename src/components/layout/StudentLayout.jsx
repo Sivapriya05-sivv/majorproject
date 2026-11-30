@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
-import { Map, Gamepad2, Sparkles, BookOpen, Flower2, ClipboardList } from 'lucide-react';
+import { Map, Gamepad2, Sparkles, BookOpen, Flower2, ClipboardList, User } from 'lucide-react';
 import Navbar from './Navbar';
 import Footer from './Footer';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -14,7 +14,8 @@ export const StudentLayout = () => {
     { to: '/student/adventure', label: t('സാഹസിക മാപ്പ്', 'Map'), icon: Map, color: 'text-purple-600' },
     { to: '/student/games', label: t('കളികൾ (15)', 'Games'), icon: Gamepad2, color: 'text-emerald-500' },
     { to: '/student/homework', label: t('ഹോംവർക്ക്', 'Homework'), icon: ClipboardList, color: 'text-sky-500' },
-    { to: '/student/garden', label: t('പൂന്തോട്ടം', 'Garden'), icon: Flower2, color: 'text-pink-500' }
+    { to: '/student/garden', label: t('പൂന്തോട്ടം', 'Garden'), icon: Flower2, color: 'text-pink-500' },
+    { to: '/student/profile', label: t('പ്രൊഫൈൽ', 'Profile'), icon: User, color: 'text-indigo-500' }
   ];
 
   return (
@@ -32,15 +33,15 @@ export const StudentLayout = () => {
                 to={item.to}
                 onClick={() => soundEffects.playPop()}
                 className={({ isActive }) =>
-                  `flex flex-col sm:flex-row items-center gap-1 sm:gap-2 px-3 sm:px-5 py-2.5 rounded-3xl text-sm font-extrabold transition-all duration-150 min-w-[70px] ${
+                  `flex flex-col sm:flex-row items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 rounded-3xl text-xs sm:text-sm font-extrabold transition-all duration-150 min-w-[65px] ${
                     isActive
                       ? 'bg-brand-purple text-white shadow-bubbly-purple scale-105'
                       : 'text-slate-600 hover:bg-purple-100/60'
                   }`
                 }
               >
-                <Icon className="w-5 h-5 flex-shrink-0" />
-                <span className="text-xs sm:text-sm">{item.label}</span>
+                <Icon className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
+                <span className="text-[11px] sm:text-xs">{item.label}</span>
               </NavLink>
             );
           })}
@@ -57,4 +58,3 @@ export const StudentLayout = () => {
 };
 
 export default StudentLayout;
-

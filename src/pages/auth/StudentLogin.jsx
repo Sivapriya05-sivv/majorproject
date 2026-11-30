@@ -1,23 +1,34 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { User, Lock, Building, ArrowLeft, AlertCircle, Sparkles } from 'lucide-react';
+import { User, Lock, Building, ArrowLeft, AlertCircle, Sparkles, Mail } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import Button from '../../components/common/Button';
 import Ollie from '../../components/mascot/Ollie';
 import soundEffects from '../../utils/soundSynth';
-import { SAMPLE_SCHOOL, SAMPLE_STUDENTS } from '../../data/sampleUsers';
+import { SAMPLE_SCHOOL } from '../../data/sampleUsers';
+import { classService } from '../../services/classService';
 
 export const StudentLogin = () => {
   const { loginStudent } = useAuth();
   const { t } = useLanguage();
   const navigate = useNavigate();
 
+  const [studentsList, setStudentsList] = useState([]);
   const [schoolCode, setSchoolCode] = useState(SAMPLE_SCHOOL.code);
-  const [studentId, setStudentId] = useState(SAMPLE_STUDENTS[0].studentIdNumber);
-  const [password, setPassword] = useState(SAMPLE_STUDENTS[0].password);
+  const [studentIdOrEmail, setStudentIdOrEmail] = useState('STU101');
+  const [password, setPassword] = useState('student123');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    const list = classService.getAllStudents();
+    setStudentsList(list);
+    if (list.length > 0) {
+      setStudentIdOrEmail(list[0].studentIdNumber || 'STU101');
+      setPassword(list[0].password || 'student123');
+    }
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -25,7 +36,7 @@ export const StudentLogin = () => {
     setLoading(true);
 
     try {
-      await loginStudent(schoolCode, studentId, password);
+      await loginStudent(schoolCode, studentIdOrEmail, password);
       soundEffects.playSuccess();
       navigate('/student/dashboard');
     } catch (err) {
@@ -53,13 +64,13 @@ export const StudentLogin = () => {
         <div className="text-center mb-6">
           <Ollie state="happy" size="md" className="mx-auto mb-2" />
           <span className="text-[11px] font-black text-amber-900 uppercase tracking-wider bg-amber-100 px-3 py-1 rounded-full border border-amber-300">
-            {t('വിദ്യാർത്ഥി പോർട്ടൽ', 'Student Portal')}
+            {t('വിദ്യാർത്ഥി & രക്ഷിതാവ് പോർട്ടൽ', 'Student & Parent Portal')}
           </span>
           <h2 className="text-2xl font-black text-slate-800 mt-2">
             {t('വിദ്യാർത്ഥി പ്രവേശനം', 'Student Login')}
           </h2>
           <p className="text-xs font-bold text-slate-500 mt-1">
-            {t('ഐഡി കാർഡിലുള്ള നമ്പറും പാസ്‌വേഡും നൽകൂ!', 'Enter your School ID and Student ID!')}
+            {t('ഐഡി കാർഡിലുള്ള നമ്പറോ ഇമെയിലോ നൽകൂ!', 'Enter your Student ID or Email and Password!')}
           </p>
         </div>
 
@@ -89,19 +100,19 @@ export const StudentLogin = () => {
             </div>
           </div>
 
-          {/* Student ID Number */}
+          {/* Student ID Number or Email */}
           <div>
             <label className="block text-xs font-extrabold text-slate-700 mb-1.5">
-              {t('സ്റ്റുഡന്റ് ഐഡി (Student ID)', 'Student ID Number')}
+              {t('സ്റ്റുഡന്റ് ഐഡി അല്ലെങ്കിൽ ഇമെയിൽ (Student ID or Email)', 'Student ID Number or Email')}
             </label>
             <div className="relative">
               <User className="w-5 h-5 text-slate-400 absolute left-3.5 top-3.5" />
               <input
                 type="text"
                 required
-                value={studentId}
-                onChange={(e) => setStudentId(e.target.value)}
-                placeholder="e.g. STU101"
+                value={studentIdOrEmail}
+                onChange={(e) => setStudentIdOrEmail(e.target.value)}
+                placeholder="e.g. STU101 or aarav@school.edu"
                 className="w-full pl-11 pr-4 py-3.5 rounded-2xl border-2 border-amber-200 focus:border-amber-500 font-bold text-sm bg-amber-50/20"
               />
             </div>
@@ -109,9 +120,17 @@ export const StudentLogin = () => {
 
           {/* Password */}
           <div>
-            <label className="block text-xs font-extrabold text-slate-700 mb-1.5">
-              {t('പാസ്‌വേഡ് (Password)', 'Password')}
-            </label>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="block text-xs font-extrabold text-slate-700">
+                {t('പാസ്‌വേഡ് (Password)', 'Password')}
+              </label>
+              <Link
+                to="/forgot-password"
+                className="text-[11px] font-bold text-amber-800 hover:underline"
+              >
+                {t('പാസ്‌വേഡ് മറന്നോ?', 'Forgot Password?')}
+              </Link>
+            </div>
             <div className="relative">
               <Lock className="w-5 h-5 text-slate-400 absolute left-3.5 top-3.5" />
               <input
@@ -137,19 +156,19 @@ export const StudentLogin = () => {
           </Button>
         </form>
 
-        {/* Quick hint of test students */}
+        {/* Quick hint of registered students */}
         <div className="mt-6 pt-4 border-t border-amber-100">
           <p className="text-[11px] font-bold text-slate-500 text-center mb-2">
-            {t('പരീക്ഷണ അക്കൗണ്ടുകൾ (Sample IDs):', 'Sample Student Accounts:')}
+            {t('രജിസ്റ്റർ ചെയ്ത അക്കൗണ്ടുകൾ (Quick Select):', 'Registered Student Accounts:')}
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-1.5">
-            {SAMPLE_STUDENTS.map((st) => (
+          <div className="flex flex-wrap items-center justify-center gap-1.5 max-h-24 overflow-y-auto">
+            {studentsList.map((st) => (
               <button
                 key={st.id}
                 type="button"
                 onClick={() => {
                   soundEffects.playPop();
-                  setStudentId(st.studentIdNumber);
+                  setStudentIdOrEmail(st.studentIdNumber || st.email);
                   setPassword(st.password);
                 }}
                 className="text-[11px] font-black px-2.5 py-1 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200"
@@ -165,4 +184,3 @@ export const StudentLogin = () => {
 };
 
 export default StudentLogin;
-

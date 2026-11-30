@@ -66,7 +66,7 @@ export const WelcomePage = () => {
               </div>
 
               <span className="text-[11px] font-black text-amber-800 uppercase tracking-wider bg-white/80 px-3 py-1 rounded-full border border-amber-200">
-                {t('വിദ്യാർത്ഥികൾക്കായി', 'For Students')}
+                {t('വിദ്യാർത്ഥികൾക്കും രക്ഷിതാക്കൾക്കും', 'Students & Parents')}
               </span>
 
               <h3 className="text-2xl font-black text-slate-800 mt-3 mb-1">
@@ -74,7 +74,7 @@ export const WelcomePage = () => {
               </h3>
 
               <p className="text-xs font-bold text-slate-600 leading-relaxed mb-6">
-                {t('സ്കൂൾ ഐഡി + സ്റ്റുഡന്റ് ഐഡി + പാസ്‌വേഡ് ഉപയോഗിച്ച് കളിച്ചു പഠിക്കാം!', 'School ID + Student ID + Password to play and learn!')}
+                {t('സ്കൂൾ ഐഡി + സ്റ്റുഡന്റ് ഐഡി/ഇമെയിൽ + പാസ്‌വേഡ്. രക്ഷിതാക്കൾക്കും വീട്ടിലിരുന്ന് ഉപയോഗിക്കാം!', 'School ID + Student ID/Email + Password. Parents can also use this on mobile!')}
               </p>
             </div>
 
