@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Play, Pause, Volume2, VolumeX, Maximize2, Video, Film, Sparkles } from 'lucide-react';
 import Ollie from '../mascot/Ollie';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -20,6 +20,26 @@ export const VideoPlayer = ({
   const [hasError, setHasError] = useState(false);
   const [speakingPlaceholder, setSpeakingPlaceholder] = useState(false);
 
+  // Reset player state whenever the video source changes & keep audio enabled by default
+  useEffect(() => {
+    setHasError(false);
+    setIsPlaying(false);
+    if (videoRef.current) {
+      videoRef.current.muted = isMuted;
+      videoRef.current.volume = 1;
+    }
+  }, [videoUrl]);
+
+  // Pause video and stop narration when component unmounts
+  useEffect(() => {
+    return () => {
+      if (videoRef.current) {
+        videoRef.current.pause();
+      }
+      narrator.stop();
+    };
+  }, []);
+
   const togglePlay = () => {
     soundEffects.playPop();
     if (!videoRef.current) return;
@@ -27,6 +47,11 @@ export const VideoPlayer = ({
       videoRef.current.pause();
       setIsPlaying(false);
     } else {
+      // Stop any overlapping speech narration so the video's original audio is clear
+      narrator.stop();
+      setSpeakingPlaceholder(false);
+      videoRef.current.muted = isMuted;
+      videoRef.current.volume = 1;
       videoRef.current.play().then(() => setIsPlaying(true)).catch(() => setHasError(true));
     }
   };
@@ -74,8 +99,11 @@ export const VideoPlayer = ({
           src={videoUrl}
           onError={() => setHasError(true)}
           onEnded={() => setIsPlaying(false)}
-          className="w-full h-full object-cover"
+          onPlay={() => setIsPlaying(true)}
+          onPause={() => setIsPlaying(false)}
+          className="w-full h-full object-contain bg-black"
           playsInline
+          preload="metadata"
         />
       ) : (
         /* Friendly Veo 3 Video Placeholder with Ollie */

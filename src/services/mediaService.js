@@ -1,6 +1,11 @@
 // MEDIA SERVICE - VEO 3 VIDEO & AUDIO ASSETS
 import { supabase, isSupabaseConfigured } from './supabaseClient';
-import { getVideosForLesson } from '../data/videoCatalog';
+import {
+  getVideosForLesson,
+  getPrimaryVideoForLesson,
+  resolveLessonVideos,
+  getAllCatalogVideos
+} from '../data/videoCatalog';
 
 export const mediaService = {
   async getMediaForLesson(lessonId) {
@@ -12,8 +17,19 @@ export const mediaService = {
       if (!error && data?.length) return data;
     }
     return getVideosForLesson(lessonId);
+  },
+
+  getPrimaryVideo(lessonId) {
+    return getPrimaryVideoForLesson(lessonId);
+  },
+
+  resolveVideos(lesson) {
+    return resolveLessonVideos(lesson);
+  },
+
+  getAllVideos() {
+    return getAllCatalogVideos();
   }
 };
 
 export default mediaService;
-

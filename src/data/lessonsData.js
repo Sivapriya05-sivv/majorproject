@@ -93,6 +93,114 @@ export const LESSONS_DATABASE = {
       gameCode: 'picture_match',
       gameTitle_ml: 'ചിത്രവും നിഴലും പൊരുത്തപ്പെടുത്തൽ',
       gameTitle_en: 'Picture Match'
+    },
+    {
+      id: 'care-m01-l07',
+      moduleId: 'care-m01',
+      lessonNumber: 7,
+      title_ml: 'പഴങ്ങൾ പരിചയപ്പെടാം',
+      title_en: 'Introduction to Fruits',
+      narration_ml: 'ഹലോ കൂട്ടുകാരെ! ഇന്ന് നമുക്ക് രുചികരമായ പഴങ്ങളെ പരിചയപ്പെടാം: ആപ്പിൾ, ഓറഞ്ച്, വാഴപ്പഴം, മാമ്പഴം! വീഡിയോ കണ്ട് ശ്രദ്ധയോടെ കേൾക്കൂ.',
+      narration_en: 'Hello friends! Today let us meet four yummy fruits: Apple, Orange, Banana, and Mango! Watch the video and listen carefully.',
+      visualLearning: {
+        intro_ml: 'ആപ്പിൾ, ഓറഞ്ച്, വാഴപ്പഴം, മാമ്പഴം എന്നീ പഴങ്ങളുടെ പേരുകളും നിറങ്ങളും കണ്ടും കേട്ടും പഠിക്കാം.',
+        intro_en: 'Learn to identify Apple, Orange, Banana, and Mango by sight and Malayalam name.',
+        illustrations: [
+          {
+            id: 'f1',
+            title_ml: 'ആപ്പിൾ',
+            title_en: 'Apple',
+            emoji: '🍎',
+            bg: 'bg-rose-100',
+            desc_ml: 'ഇത് ആപ്പിളാണ്.'
+          },
+          {
+            id: 'f2',
+            title_ml: 'ഓറഞ്ച്',
+            title_en: 'Orange',
+            emoji: '🍊',
+            bg: 'bg-orange-100',
+            desc_ml: 'ഇത് ഓറഞ്ചാണ്.'
+          },
+          {
+            id: 'f3',
+            title_ml: 'വാഴപ്പഴം',
+            title_en: 'Banana',
+            emoji: '🍌',
+            bg: 'bg-yellow-100',
+            desc_ml: 'ഇത് വാഴപ്പഴമാണ്.'
+          },
+          {
+            id: 'f4',
+            title_ml: 'മാമ്പഴം',
+            title_en: 'Mango',
+            emoji: '🥭',
+            bg: 'bg-amber-100',
+            desc_ml: 'ഇത് മാമ്പഴമാണ്.'
+          }
+        ],
+        videoTitle: 'പഴങ്ങൾ പരിചയപ്പെടാം (Introduction to Fruits)'
+      },
+      classroomActivity: {
+        type: 'turn_taking',
+        title_ml: 'പഴങ്ങൾ തിരിച്ചറിയാം (ക്ലാസ്സ് റൂം ടിവി കളി)',
+        title_en: 'Spot the Fruit Classroom Game',
+        teacherGuide_ml: 'ക്ലാസ്സ് റൂം ടിവിയിൽ ഓരോ പഴത്തിന്റെയും ചിത്രം കാണിക്കുക. കുട്ടികൾ ഊഴമനുസരിച്ച് പേര് പറഞ്ഞ് പ്രോത്സാഹിപ്പിക്കുക.',
+        teacherGuide_en: 'Display each fruit on Classroom TV. Students take turns naming each fruit in Malayalam while the class cheers.',
+        prompt_ml: 'സ്ക്രീനിൽ വരുന്ന പഴത്തിന്റെ പേര് ഉറക്കെ പറയൂ!',
+        prompt_en: 'Say the name of the fruit shown on TV!',
+        rounds: [
+          { name: 'ആപ്പിൾ (Apple) – ഇത് ആപ്പിളാണ്.', emoji: '🍎' },
+          { name: 'ഓറഞ്ച് (Orange) – ഇത് ഓറഞ്ചാണ്.', emoji: '🍊' },
+          { name: 'വാഴപ്പഴം (Banana) – ഇത് വാഴപ്പഴമാണ്.', emoji: '🍌' },
+          { name: 'മാമ്പഴം (Mango) – ഇത് മാമ്പഴമാണ്.', emoji: '🥭' }
+        ]
+      },
+      understandingCheck: {
+        title_ml: 'വ്യക്തിഗത പരിശോധന – പഴങ്ങൾ തിരിച്ചറിയൂ',
+        title_en: 'Individual Check – Identify the Fruits',
+        questions: [
+          {
+            id: 'q1',
+            question_ml: 'ഇതിൽ ആപ്പിൾ ഏതാണ്?',
+            question_en: 'Which one is an Apple?',
+            options: [
+              { id: 'opt1', text_ml: 'ഇത് ആപ്പിളാണ്.', text_en: 'Apple', emoji: '🍎', isCorrect: true },
+              { id: 'opt2', text_ml: 'ഇത് വാഴപ്പഴമാണ്.', text_en: 'Banana', emoji: '🍌', isCorrect: false }
+            ]
+          },
+          {
+            id: 'q2',
+            question_ml: 'ഇതിൽ ഓറഞ്ച് ഏതാണ്?',
+            question_en: 'Which one is an Orange?',
+            options: [
+              { id: 'opt1', text_ml: 'ഇത് ഓറഞ്ചാണ്.', text_en: 'Orange', emoji: '🍊', isCorrect: true },
+              { id: 'opt2', text_ml: 'ഇത് മാമ്പഴമാണ്.', text_en: 'Mango', emoji: '🥭', isCorrect: false }
+            ]
+          },
+          {
+            id: 'q3',
+            question_ml: 'ഇതിൽ വാഴപ്പഴം ഏതാണ്?',
+            question_en: 'Which one is a Banana?',
+            options: [
+              { id: 'opt1', text_ml: 'ഇത് വാഴപ്പഴമാണ്.', text_en: 'Banana', emoji: '🍌', isCorrect: true },
+              { id: 'opt2', text_ml: 'ഇത് ആപ്പിളാണ്.', text_en: 'Apple', emoji: '🍎', isCorrect: false }
+            ]
+          },
+          {
+            id: 'q4',
+            question_ml: 'ഇതിൽ മാമ്പഴം ഏതാണ്?',
+            question_en: 'Which one is a Mango?',
+            options: [
+              { id: 'opt1', text_ml: 'ഇത് മാമ്പഴമാണ്.', text_en: 'Mango', emoji: '🥭', isCorrect: true },
+              { id: 'opt2', text_ml: 'ഇത് ഓറഞ്ചാണ്.', text_en: 'Orange', emoji: '🍊', isCorrect: false }
+            ]
+          }
+        ]
+      },
+      gameCode: 'fruit_basket',
+      gameTitle_ml: 'പഴക്കൂട കളി',
+      gameTitle_en: 'Fruit Basket'
     }
   ],
 
