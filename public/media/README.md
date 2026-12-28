@@ -24,10 +24,10 @@ Inside each group folder, use two-digit module and lesson numbers:
 public/media/<group-folder>/module-<XX>/lesson-<YY>/<video-file>.mp4
 ```
 
-Example (Care Group, Module 01, Lesson 07):
+Example (Care Group, Module 07):
 
 ```text
-public/media/care-group/module-01/lesson-07/lesson7.mp4.mp4
+public/media/care-group/module-01/module-07/lesson7.mp4.mp4
 ```
 
 ---
@@ -87,7 +87,7 @@ Copy-paste template:
 
 ### Step 5: Add the lesson in `src/data/lessonsData.js` (only if the lesson doesn't exist yet)
 - If the lesson ID already exists in `src/data/lessonsData.js`, you are done after Step 4!
-- If it is a brand-new lesson, add its object to `LESSONS_DATABASE['<group>-m<XX>']` in `src/data/lessonsData.js` (copy an existing lesson such as `care-m01-l07` and update `id`, `lessonNumber`, `title_ml`, `title_en`, `illustrations`, `classroomActivity`, `understandingCheck`, and `gameCode`). You do **not** need to repeat the `videoPath` inside `lessonsData.js` — `VisualExplanation.jsx` automatically reads it from `src/data/videoCatalog.js`.
+- If it is a brand-new lesson, add its object to `LESSONS_DATABASE['<group>-m<XX>']` in `src/data/lessonsData.js` (copy an existing lesson such as `care-m01-l01` and update `id`, `lessonNumber`, `title_ml`, `title_en`, `illustrations`, `classroomActivity`, `understandingCheck`, and `gameCode`). You do **not** need to repeat the `videoPath` inside `lessonsData.js` — `VisualExplanation.jsx` automatically reads it from `src/data/videoCatalog.js`.
 
 ### Step 6: Test the video and audio
 1. Run `npm run dev` (or `npm run build && npm run preview`).

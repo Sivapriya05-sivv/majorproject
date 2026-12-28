@@ -12,8 +12,8 @@ export const GROUP_MEDIA_FOLDERS = {
 
 /**
  * Build a standardized public media path for any lesson video.
- * Example: buildLessonMediaPath({ group: 'care', moduleNumber: 1, lessonNumber: 7, fileName: 'lesson7.mp4' })
- * -> '/media/care-group/module-01/lesson-07/lesson7.mp4'
+ * Example: buildLessonMediaPath({ group: 'care', moduleNumber: 7, lessonNumber: 1, fileName: 'main-concept.mp4' })
+ * -> '/media/care-group/module-07/lesson-01/main-concept.mp4'
  */
 export const buildLessonMediaPath = ({
   group,
@@ -41,12 +41,12 @@ export const VIDEO_CATALOG = {
       description_en: 'Ollie demonstrates raising hand and smiling when your name is called in class.'
     }
   ],
-  'care-m01-l07': [
+  'care-m07-l01': [
     {
-      id: 'v-care-01-07',
+      id: 'v-care-07-01',
       title_ml: 'പഴങ്ങൾ പരിചയപ്പെടാം',
       title_en: 'Introduction to Fruits',
-      videoUrl: buildLessonMediaPath({ group: 'care', moduleNumber: 1, lessonNumber: 7, fileName: 'lesson7.mp4.mp4' }),
+      videoUrl: '/media/care-group/module-01/module-07/lesson7.mp4.mp4',
       thumbnailUrl: '',
       duration: 0,
       hasOriginalAudio: true,

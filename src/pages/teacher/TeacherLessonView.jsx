@@ -23,7 +23,6 @@ export const TeacherLessonView = () => {
 
   const [currentPhase, setCurrentPhase] = useState('visual');
   const [students, setStudents] = useState([]);
-  const [selectedLessonId, setSelectedLessonId] = useState('');
 
   const currentModule = getModuleById(moduleId || 'care-m01') || {
     id: 'care-m01',
@@ -33,11 +32,7 @@ export const TeacherLessonView = () => {
   };
 
   const lessons = getLessonsForModule(currentModule.id, currentModule);
-  const currentLesson = lessons.find(l => l.id === selectedLessonId) || lessons[0];
-
-  useEffect(() => {
-    setSelectedLessonId(lessons[0]?.id || '');
-  }, [currentModule.id]);
+  const currentLesson = lessons[0];
 
   useEffect(() => {
     classService.getTeacherAssignedStudents(user?.id).then(setStudents);
@@ -82,28 +77,6 @@ export const TeacherLessonView = () => {
           <p className="text-xs font-bold text-slate-500">
             {currentLesson.title_en}
           </p>
-
-          {lessons.length > 1 && (
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              {lessons.map((l) => (
-                <button
-                  key={l.id}
-                  type="button"
-                  onClick={() => {
-                    soundEffects.playPop();
-                    setSelectedLessonId(l.id);
-                  }}
-                  className={`px-3 py-1.5 rounded-2xl text-xs font-black transition-all ${
-                    l.id === currentLesson.id
-                      ? 'bg-brand-purple text-white shadow-sm'
-                      : 'bg-purple-50 text-brand-purple border border-purple-200 hover:bg-purple-100'
-                  }`}
-                >
-                  {t(`പാഠം ${l.lessonNumber}: ${l.title_ml}`, `Lesson ${l.lessonNumber}: ${l.title_en}`)}
-                </button>
-              ))}
-            </div>
-          )}
         </div>
 
         {/* Classroom TV launcher */}

@@ -56,7 +56,7 @@ export const ClassroomTVPage = () => {
 
       {/* Module Selector Bar for TV Screen */}
       <div className="max-w-6xl mx-auto w-full flex items-center justify-between gap-4 p-3 rounded-2xl bg-white/5 border border-white/10 mb-4 backdrop-blur-sm">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex items-center gap-2">
           <span className="text-xs font-black text-amber-300 uppercase">പാഠ്യവിഭാഗം (Module):</span>
           <select
             value={currentModuleId}
@@ -69,23 +69,6 @@ export const ClassroomTVPage = () => {
               </option>
             ))}
           </select>
-
-          {lessons.length > 1 && (
-            <select
-              value={currentLesson?.id || ''}
-              onChange={(e) => {
-                soundEffects.playPop();
-                setSearchParams({ moduleId: currentModuleId, lessonId: e.target.value });
-              }}
-              className="bg-slate-900 text-amber-200 text-xs sm:text-sm font-black p-2 rounded-xl border border-amber-400/50 focus:border-amber-400"
-            >
-              {lessons.map((l) => (
-                <option key={l.id} value={l.id}>
-                  {t(`പാഠം ${l.lessonNumber}: ${l.title_ml}`, `Lesson ${l.lessonNumber}: ${l.title_en}`)}
-                </option>
-              ))}
-            </select>
-          )}
         </div>
 
         <span className="text-xs text-purple-200 font-bold hidden sm:inline">
